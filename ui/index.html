@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>رها | پل هوش مصنوعی</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <dialog id="welcome">
+      <h2>استفاده از اشتراک ChatGPT</h2>
+      <p>
+        وقتی مدل ChatGPT را انتخاب کنی، پاسخ‌های رها از سهمیهٔ حساب و در صورت مجاز بودن از اعتبارت مصرف
+        می‌کنند. می‌توانی در تنظیمات ChatGPT سقف مصرف تعیین کنی.
+      </p>
+      <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noreferrer">مدیریت مصرف ↗</a>
+      <button class="primary" id="accept">متوجه شدم</button>
+    </dialog>
+    <header>
+      <div class="wrap top">
+        <div class="brand">
+          <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+            <rect width="40" height="40" rx="13" fill="#89efcd" />
+            <path
+              d="M8 22 29 10l-5 20-6-8 6-6-9 5 2 8"
+              stroke="#112f30"
+              stroke-width="2.6"
+              stroke-linejoin="round"
+              fill="none"
+            />
+          </svg>
+          <div><b>رها</b><small dir="ltr">RAHA AI BRIDGE</small></div>
+        </div>
+        <span class="tag" id="health">پنل محلی</span>
+      </div>
+    </header>
+    <main class="wrap">
+      <section class="hero">
+        <div>
+          <h1>دستیار تلگرامی من</h1>
+          <p id="summary">وضعیت اتصال‌ها در حال بررسی است…</p>
+        </div>
+        <span dir="ltr" class="version">v1.0.0</span>
+      </section>
+      <div class="error" id="err" hidden role="alert"></div>
+      <div id="note" hidden role="status"></div>
+      <nav>
+        <button data-tab="home" class="chosen">اتصال‌ها</button
+        ><button data-tab="preferences">گفتگو و صدا</button><button data-tab="tools">ابزارها و دسترسی</button
+        ><button data-tab="reports">گزارش</button>
+      </nav>
+      <div id="home" class="grid">
+        <div>
+          <section class="panel">
+            <h2><i>۱</i>انتخاب مدل</h2>
+            <label for="engine">سرویس پاسخ‌گویی</label>
+            <select id="engine" dir="ltr">
+              <option value="chatgpt">ChatGPT</option>
+              <option value="ollama">Ollama · 11434</option>
+              <option value="lmstudio">LM Studio · 1234</option>
+            </select>
+            <div id="cloud">
+              <p id="account">
+                برای استفاده از سهمیهٔ اشتراک، با حساب خودت وارد شو. پیام‌ها و پیوست‌های جدید به OpenAI فرستاده
+                می‌شوند. تاریخچهٔ ChatGPT به رها منتقل نمی‌شود.
+              </p>
+              <div class="row">
+                <button id="login" class="contrast" dir="ltr">Continue with ChatGPT</button
+                ><button id="logout" class="warn" hidden>خروج از حساب</button>
+              </div>
+              <p>
+                <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noreferrer"
+                  >مدیریت مصرف اشتراک ↗</a
+                >
+              </p>
+            </div>
+            <div id="remote" hidden>
+              <p id="details"></p>
+              <label for="key">کلید اختصاصی سرویس</label
+              ><input type="password" id="key" dir="ltr" autocomplete="off" />
+              <div id="custom" hidden>
+                <label for="url">نشانی پایهٔ HTTPS</label
+                ><input id="url" dir="ltr" placeholder="https://example.org/v1" />
+              </div>
+              <label for="manual">شناسهٔ مدل‌ها با ویرگول انگلیسی، اختیاری</label
+              ><input id="manual" dir="ltr" placeholder="model-1, model-2" />
+              <div class="row">
+                <button id="provider">ذخیرهٔ اتصال</button><button class="warn" id="remove">حذف کلید</button>
+              </div>
+            </div>
+            <div id="peerbox" hidden>
+              <p>
+                فقط پیام‌های متنی جدید به این ربات خارجی فرستاده می‌شوند. هر دو ربات باید Bot-to-Bot را فعال
+                کرده باشند و ربات مقصد باید به پیام Reply کند.
+              </p>
+              <label for="username">نام ربات مقصد</label
+              ><input dir="ltr" id="username" placeholder="@ExampleBot" /><button id="peer">
+                ذخیرهٔ مقصد
+              </button>
+            </div>
+            <p id="muse" hidden>
+              برای این حالت، عامل Muse و زمان‌بند باید به پوشهٔ خصوصی صف دسترسی داشته باشند. راهنمای اتصال در
+              پوشهٔ docs است.
+            </p>
+            <p id="local" hidden>
+              سرور محلی را در همین رایانه روشن کن. اطلاعات گفتگو از مسیر تلگرام عبور می‌کند. هنگام تغییر
+              سرویس، حافظهٔ قبلی رها پاک می‌شود.
+            </p>
+            <button id="list">دریافت مدل‌ها</button>
+            <div id="picker" hidden>
+              <label for="models">مدل‌های در دسترس</label
+              ><select dir="ltr" id="models"></select
+              ><button class="primary" id="select">فعال‌کردن مدل</button>
+            </div>
+          </section>
+          <section class="panel">
+            <h2><i>۲</i>اتصال خصوصی تلگرام</h2>
+            <div id="newbot">
+              <p>
+                در <a href="https://t.me/BotFather" target="_blank" rel="noreferrer">BotFather ↗</a> با دستور
+                <bdi>/newbot</bdi> یک ربات تازه بساز و توکن آن را فقط اینجا وارد کن.
+              </p>
+              <label for="token">توکن ربات</label
+              ><input id="token" type="password" dir="ltr" placeholder="123456…:••••••" autocomplete="off" />
+              <button id="bot" class="primary">بررسی و اتصال ربات</button>
+            </div>
+            <div id="mybot" hidden>
+              <p id="botstatus"></p>
+              <button id="pair" class="primary">ساخت لینک یک‌بارمصرف</button>
+              <div id="pairbox" hidden>
+                <p>
+                  این لینک تا ۵ دقیقه معتبر است. فقط خودت آن را باز کن و در تلگرام Start را بزن. اولین حسابی
+                  که لینک را استفاده کند مالک ربات می‌شود.
+                </p>
+                <a id="link" target="_blank" rel="noreferrer">اتصال حساب در تلگرام ↗</a
+                ><button id="copy">کپی لینک</button>
+              </div>
+              <button id="unlink" class="warn">قطع اتصال ربات</button>
+            </div>
+          </section>
+        </div>
+        <aside>
+          <section class="panel">
+            <h2>وضعیت امروز</h2>
+            <p id="model" dir="auto"></p>
+            <div class="metrics">
+              <div><strong id="requests">۰</strong>پاسخ مدل</div>
+              <div><strong id="queued">۰</strong>در صف و اجرا</div>
+            </div>
+            <p id="usage"></p>
+            <a id="manage" hidden href="https://chatgpt.com/settings/usage" target="_blank" rel="noreferrer"
+              >مدیریت مصرف ChatGPT ↗</a
+            >
+            <p>آمار محلی بر اساس زمان جهانی است و میزان باقی‌ماندهٔ اشتراک را نشان نمی‌دهد.</p>
+            <button id="cancel">توقف و خالی‌کردن صف</button>
+          </section>
+          <section class="panel">
+            <h2>حریم خصوصی</h2>
+            <label class="toggle"><input id="memory" type="checkbox" />حافظهٔ محلی گفتگو</label>
+            <p>
+              تعداد پیام‌ها و مدت نگهداری در بخش گفتگو قابل تنظیم است. خاموش‌کردن حافظه، سوابق محلی را پاک
+              می‌کند.
+            </p>
+            <button id="clear" class="warn">پاک‌کردن حافظه و صف</button>
+          </section>
+          <section class="panel">
+            <h2>فرمان‌های تلگرام</h2>
+            <dl>
+              <dt>/status</dt>
+              <dd>وضعیت و مصرف</dd>
+              <dt>/models</dt>
+              <dd>فهرست مدل‌ها</dd>
+              <dt>/model 2</dt>
+              <dd>انتخاب مدل دوم</dd>
+              <dt>/new</dt>
+              <dd>گفتگوی تازه</dd>
+              <dt>/cancel</dt>
+              <dd>توقف و حذف صف</dd>
+            </dl>
+          </section>
+        </aside>
+      </div>
+      <section hidden id="preferences" class="grid">
+        <div class="panel">
+          <h2>شخصیت و حافظه</h2>
+          <p id="room"></p>
+          <label for="persona">سبک پاسخ</label
+          ><textarea
+            id="persona"
+            rows="3"
+            maxlength="1200"
+            placeholder="مثلاً کوتاه و به فارسی پاسخ بده."
+          ></textarea>
+          <label for="notes">یادداشت‌های بلندمدت</label
+          ><textarea id="notes" rows="4" maxlength="3000"></textarea>
+          <p>
+            سبک پاسخ و یادداشت‌ها همراه هر درخواست مالک به مدل فعال یا Muse می‌رسند. این موارد بین گفتگوها
+            مشترکند. رمز وارد نکن. در حالت ربات دیگر، صرفاً متن درخواست فرستاده می‌شود.
+          </p>
+          <label for="depth">تعداد پرسش و پاسخ‌ اخیر، ۰ تا ۳۰</label
+          ><input type="number" min="0" max="30" id="depth" />
+          <label for="days">نگهداری بر حسب روز، ۱ تا ۳۶۵</label
+          ><input type="number" min="1" max="365" id="days" />
+          <p>کاهش تعداد باعث پاک شدن سوابق کوتاه‌مدت می‌شود.</p>
+          <button class="primary" id="save1">ذخیرهٔ تنظیمات</button>
+        </div>
+        <div>
+          <div class="panel">
+            <h2>فارسی و صدا</h2>
+            <label class="toggle"><input id="rtl" type="checkbox" />راست‌چین کردن پیام‌های فارسی</label>
+            <label class="toggle"><input id="listen" type="checkbox" />تبدیل ویس به متن</label>
+            <label class="toggle"><input id="speech" type="checkbox" />خواندن پاسخ‌ها به فارسی</label>
+            <p>
+              برای صدا، افزونهٔ محلی پوشهٔ voice را نصب کن. تبدیل ویس روی دستگاه انجام می‌شود و متن به مدل
+              انتخابی می‌رود. در حالت Muse فایل اصلی در اختیار عامل قرار می‌گیرد.
+            </p>
+          </div>
+          <div class="panel">
+            <h2>فرمان‌ها</h2>
+            <p>
+              <bdi>/room نام</bdi> برای ساخت گفتگو یا انتخاب آن<br /><bdi>/rooms</bdi> فهرست گفتگوها<br /><bdi
+                >/drop</bdi
+              >
+              حذف گفتگوی فرعی<br /><bdi>/say متن</bdi> دریافت صدا<br /><bdi>/file پرسش</bdi> دریافت فایل متنی
+            </p>
+          </div>
+        </div>
+      </section>
+      <section hidden id="tools" class="grid">
+        <div class="panel">
+          <h2>دسترسی و سقف درخواست</h2>
+          <label for="daily">سقف پاسخ‌ها در روز، صفر برای نامحدود</label
+          ><input type="number" id="daily" min="0" max="10000" />
+          <label for="guests">شناسه‌های عددی مهمان</label
+          ><input id="guests" dir="ltr" placeholder="12345, 67890" />
+          <p>
+            مهمان‌ها فقط به چت متنی خصوصی با Ollama یا LM Studio دسترسی دارند. هر مهمان حافظهٔ جدا دارد. برای
+            مصرف محلی، مدل آفلاین انتخاب کن.
+          </p>
+          <label for="projects">مخازن عمومی GitHub</label
+          ><textarea id="projects" rows="4" dir="ltr" placeholder="Hosseinronaghi/Raha-Ai-Bridge"></textarea>
+          <p>
+            برای هر سطر یک مخزن وارد کن. با <bdi>/projects</bdi> و <bdi>/repo 1</bdi> یا <bdi>/ci 1</bdi> و
+            <bdi>/issues 1</bdi> تغییرات، وضعیت اجرا و مسائل باز را بخوان.
+          </p>
+          <button class="primary" id="save2">ذخیرهٔ تنظیمات</button>
+        </div>
+        <div class="panel">
+          <h2>ارسال به تلگرام خودم</h2>
+          <p>فایل را در پوشهٔ muse/outbox در مسیر داده‌های رها قرار بده. فقط نام فایل را وارد کن.</p>
+          <label for="filename">نام فایل</label><input id="filename" dir="ltr" placeholder="report.pdf" />
+          <label for="type">نوع پیوست</label
+          ><select id="type" dir="ltr">
+            <option>document</option>
+            <option>photo</option>
+            <option>video</option>
+            <option>voice</option>
+            <option>audio</option>
+            <option>animation</option>
+            <option>sticker</option>
+          </select>
+          <button id="attachment">ارسال به مالک</button>
+        </div>
+      </section>
+      <section hidden id="reports" class="grid">
+        <div class="panel">
+          <h2>گزارش مصرف</h2>
+          <p>۳۰ روز اخیر · پاسخ‌های تولیدشده و توکن‌های اعلام‌شده</p>
+          <div id="stats"></div>
+          <p>
+            <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noreferrer"
+              >مدیریت مصرف اشتراک ↗</a
+            >
+          </p>
+        </div>
+        <div class="panel">
+          <h2>فعالیت‌های اخیر</h2>
+          <div id="events"></div>
+          <p>متن پیام‌ها و توکن‌های ورود در این گزارش ثبت نمی‌شوند.</p>
+        </div>
+      </section>
+      <footer>این پنل فقط روی همین رایانه باز می‌شود. هنگام استفاده، پنجرهٔ اجرای رها را باز نگه دار.</footer>
+    </main>
+  </body>
+</html>

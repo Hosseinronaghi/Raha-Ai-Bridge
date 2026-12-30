@@ -1,0 +1,14 @@
+{
+  "name": "raha-ai-bridge",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node app.mjs",
+    "test": "node --test"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,13 @@
+services:
+  raha:
+    build: .
+    network_mode: host
+    restart: unless-stopped
+    read_only: true
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - raha-data:/data
+volumes:
+  raha-data: {}
