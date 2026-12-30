@@ -3,6 +3,7 @@ set -eu
 cd "$(dirname "$0")/.."
 node -e 'if (+process.versions.node.split(".")[0]<24)process.exit(1)'
 umask 077
+npm ci --ignore-scripts --omit=dev --no-audit --no-fund
 unit="$HOME/.config/systemd/user"
 app="$HOME/.local/share/raha"
 mkdir -p "$unit" "$HOME/.local/share" "$HOME/.config/raha"

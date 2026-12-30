@@ -17,6 +17,7 @@ def synth(text):
     rate = lib.espeak_Initialize(2, 0, os.fsencode(os.path.dirname(engine.get_data_path())), 0)
     if rate <= 0 or lib.espeak_SetVoiceByName(b"fa") != 0:
         raise RuntimeError("Persian voice is unavailable")
+    lib.espeak_SetParameter(1, int(os.getenv("RAHA_SPEECH_SPEED", "155")), 0)
     parts = []
 
     @c.CFUNCTYPE(c.c_int, c.POINTER(c.c_short), c.c_int, c.c_void_p)
@@ -26,6 +27,9 @@ def synth(text):
         return 0
 
     lib.espeak_SetSynthCallback(copy)
+    import re
+    text = re.sub(r"https?://\S+", " پیوند ", text)
+    text = text.translate(str.maketrans("يك۰۱۲۳۴۵۶۷۸۹", "یک0123456789"))
     data = text[:1800].encode() + b"\0"
     if lib.espeak_Synth(data, c.c_size_t(len(data)), 0, 1, 0, 1, None, None):
         raise RuntimeError("Speech synthesis failed")
@@ -62,11 +66,15 @@ def transcribe(data):
                     raise ValueError("Voice too long")
                 chunks.append(part.to_ndarray().ravel())
     pcm = np.concatenate(chunks).astype(np.float32) / 32768.0
+    peak = np.max(np.abs(pcm))
+    if peak < 0.0008:
+        return b""
+    pcm = np.clip(pcm * min(6.0, 0.90 / peak), -1, 1)
     model = WhisperModel(os.environ.get("RAHA_WHISPER", "small"), device="cpu", compute_type="int8", local_files_only=True)
-    segments, info = model.transcribe(pcm, language="fa", beam_size=3, vad_filter=False)
+    segments, info = model.transcribe(pcm, language="fa", beam_size=5, vad_filter=False, initial_prompt=os.getenv("RAHA_SPEECH_WORDS") or None, condition_on_previous_text=False, temperature=0.0)
     if info.duration > 300:
         raise ValueError("Voice too long")
-    return " ".join(s.text for s in segments).strip().encode()
+    return " ".join(s.text.strip() for s in segments if s.no_speech_prob < 0.8 or s.avg_logprob > -0.7).strip().replace("ي","ی").replace("ك","ک").encode()
 
 
 if __name__ == "__main__":

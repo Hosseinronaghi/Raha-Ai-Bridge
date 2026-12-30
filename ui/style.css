@@ -367,3 +367,158 @@ select {
     padding: 8px 3px;
   }
 }
+.profileRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+}
+#profiles {
+  padding: 5px 0 0;
+  border-bottom: 1px solid var(--line);
+  margin: 0 0 18px;
+}
+#theme {
+  font-family: inherit;
+  max-width: 134px;
+  margin: 0;
+  height: 41px;
+  padding: 3px 12px;
+}
+.top .row {
+  gap: 8px;
+  justify-content: flex-end;
+}
+#picker,
+#hermes,
+#cloud {
+  padding: 12px 15px 15px;
+  margin: 12px 0 5px;
+  border-radius: 14px;
+  background: #101922;
+  border: 1px solid var(--line);
+}
+#testResult:empty,
+#limits:empty {
+  display: none;
+}
+#testResult {
+  margin: 8px 0 0;
+  color: var(--mint);
+}
+#caps {
+  font-size: 13px;
+}
+#archives button {
+  margin: 6px;
+}
+#note {
+  overflow-wrap: anywhere;
+}
+#backupFile {
+  height: auto;
+}
+summary {
+  cursor: pointer;
+  color: var(--mint);
+  font-size: 14px;
+}
+#maintain > div,
+.row > * {
+  min-width: 0;
+}
+input,
+select,
+textarea {
+  min-width: 0;
+  max-width: 100%;
+}
+:root[data-mode='light'] {
+  color-scheme: light;
+  --bg: #f1f5f4;
+  --line: #d5e0de;
+  --soft: #445b60;
+  --mint: #076853;
+  color: #142f35;
+}
+[data-mode='light'] body,
+[data-mode='light'] strong {
+  color: #122e35;
+}
+[data-mode='light'] header,
+[data-mode='light'] .panel,
+[data-mode='light'] dialog {
+  background: white;
+  color: #132f36;
+}
+[data-mode='light'] :is(select, textarea, input, button) {
+  color: #15373b;
+  background: #f5f9f8;
+  border-color: #b7cac7;
+}
+[data-mode='light'] :is(.metrics div, #picker, #hermes, #cloud, #pairbox) {
+  background: #eff6f4;
+}
+[data-mode='light'] button.primary,
+[data-mode='light'] button.contrast {
+  color: white;
+  background: #076853;
+  border-color: #076853;
+}
+[data-mode='light'] .tag,
+[data-mode='light'] i,
+[data-mode='light'] #note {
+  background: #d3f4e5;
+  color: #095746;
+}
+[data-mode='light'] .pending {
+  background: #fff1d1;
+  color: #85520d;
+}
+[data-mode='light'] .warn,
+[data-mode='light'] .error,
+[data-mode='light'] #note.error {
+  background: #ffefef;
+  color: #9d2338;
+  border-color: #e7c1c6;
+}
+[data-mode='light'] nav button {
+  border-color: transparent;
+  background: transparent;
+}
+[data-mode='light'] nav .chosen {
+  border-bottom-color: #076853;
+}
+@media (max-width: 580px) {
+  .top {
+    height: auto;
+    min-height: 80px;
+    padding: 10px 0;
+  }
+  .top .row {
+    flex-direction: column;
+    gap: 3px;
+  }
+  .tag {
+    font-size: 11px;
+    padding: 2px 9px;
+  }
+  #theme {
+    font-size: 12px;
+    height: 32px;
+    width: 125px;
+  }
+  .panel {
+    padding: 18px 15px;
+  }
+  .profileRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px;
+  }
+  .profileRow button {
+    padding-inline: 7px;
+  }
+  nav button:last-child {
+    grid-column: 1/-1;
+  }
+}

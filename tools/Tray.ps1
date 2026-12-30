@@ -2,13 +2,15 @@ param([switch]$Startup, [switch]$RemoveStartup)
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path -Parent $PSScriptRoot
 $Shortcut = Join-Path ([Environment]::GetFolderPath('Startup')) 'Raha AI Bridge.lnk'
-if ($RemoveStartup) { Remove-Item -LiteralPath $Shortcut -Force -ErrorAction SilentlyContinue; exit }
+if ($RemoveStartup) { if (Test-Path -LiteralPath $Shortcut) { Remove-Item -LiteralPath $Shortcut -Force }; exit }
 if ($Startup) {
   $Link = (New-Object -ComObject WScript.Shell).CreateShortcut($Shortcut)
   $Link.TargetPath = Join-Path $PSHOME 'powershell.exe'
   $Link.Arguments = '-NoProfile -STA -WindowStyle Hidden -File "' + $PSCommandPath + '"'
   $Link.WorkingDirectory = $Root
+  $Link.Description = 'Start Raha AI Bridge for this Windows user'
   $Link.Save()
+  if (!(Test-Path -LiteralPath $Shortcut)) { throw 'Could not save Startup shortcut' }
   exit
 }
 Add-Type -AssemblyName System.Windows.Forms

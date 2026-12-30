@@ -1,0 +1,74 @@
+name: Verify Raha and package Windows
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.24.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --ignore-scripts --no-fund --no-audit
+      - run: npm test
+      - if: runner.os == 'Linux'
+        run: python tests/test_bridge.py
+      - name: Check migration against the 1.0.0 source
+        shell: bash
+        run: |
+          git show 8b1ccb979b802bf11a49c713b47b0d67746ddc0e:lib/store.mjs > dist-legacy.mjs
+          node tools/check-upgrade.mjs dist-legacy.mjs
+      - run: node tools/build.cjs
+      - if: runner.os == 'Linux'
+        run: python tools/check-ocr.py dist/Raha
+      - if: runner.os == 'Windows'
+        name: Package portable kit and run bilingual OCR with the bundled executable
+        shell: pwsh
+        run: |
+          $version = node -p process.version
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/nodejs/node/$version/LICENSE" -OutFile dist/NODE-LICENSE.txt
+          python tools/package.py dist/NODE-LICENSE.txt
+      - if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: dist/*.zip*
+          if-no-files-found: error
+          retention-days: 10
+  publish:
+    if: github.repository == 'Hosseinronaghi/Raha-Ai-Bridge' && github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-x64
+      - name: Release 1.1.0 once after both systems pass
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          kit=Raha-AI-Bridge-1.1.0-Windows-x64.zip
+          test -f "$kit" || exit 0
+          sha256sum -c "$kit.sha256"
+          if gh release view v1.1.0 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then exit 0; fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh release create v1.1.0 "$kit" "$kit.sha256" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'Raha AI Bridge 1.1.0' --notes 'Windows x64 (unsigned). Extract the entire kit, then open Raha.exe. Grok requires an installed Hermes CLI and an eligible xAI account. ChatGPT requires plan authorization. Back up your data before upgrading. See docs/FA.md for instructions.'

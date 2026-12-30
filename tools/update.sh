@@ -14,6 +14,7 @@ git merge-base --is-ancestor "$old" "$target"
 git diff --stat "$old" "$target"
 [ "$#" -gt 0 ] && [ "$1" = "--apply" ] || exit 0
 git merge --ff-only "$target"
+npm ci --ignore-scripts --omit=dev --no-audit --no-fund
 if command -v systemctl >/dev/null && systemctl --user is-active --quiet telegram-bridge.service; then
   systemctl --user restart telegram-bridge.service
 fi

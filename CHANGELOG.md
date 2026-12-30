@@ -1,3 +1,13 @@
+# Raha AI Bridge 1.1.0
+
+- Personal plans. Added local Hermes xai-oauth for text-only Grok alongside ChatGPT plan access. Introduced multiple account profiles, explicit model probes, a capability display and provider-reported limits. Kept billing modes separate.
+- Telegram. Added owner menus, model verification, room selection, temporary sessions, search, retry, progressive updates and code formatting. Persian and Arabic digits work for numeric choices. Matched early peer replies and isolated guest budgets.
+- Data. Migrated 1.0.0 in place. Kept histories on key changes, isolated destinations, added encrypted profile backup with preview and quarantined older exports. Added expiration receipts. Quarantined duplicate Muse outputs and made proactive transfers cancellable.
+- Files and speech. Added local bilingual OCR, Office text extraction, multi-file turns, explicit per-request image cost confirmation and local Persian speech controls.
+- Desktop. Added light, dark and system themes, startup settings, update checks and download verification, reduced diagnostics, migration checks and Windows/Linux verification scripts. Windows binaries are unsigned.
+
+Real subscription access and Telegram delivery must be verified by the owner. A successful local probe does not guarantee an account will retain access. Speech accuracy varies, particularly for proper names.
+
 # Raha AI Bridge 1.0.0
 
 The milestones below describe the work integrated into the 1.0.0 source release. They are not separate downloadable releases.

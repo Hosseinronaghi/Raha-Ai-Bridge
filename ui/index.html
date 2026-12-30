@@ -32,7 +32,13 @@
           </svg>
           <div><b>رها</b><small dir="ltr">RAHA AI BRIDGE</small></div>
         </div>
-        <span class="tag" id="health">پنل محلی</span>
+        <div class="row">
+          <select aria-label="نمای برنامه" id="theme">
+            <option value="system">همراه سیستم</option>
+            <option value="light">روشن</option>
+            <option value="dark">تیره</option></select
+          ><span class="tag" id="health">پنل محلی</span>
+        </div>
       </div>
     </header>
     <main class="wrap">
@@ -41,14 +47,14 @@
           <h1>دستیار تلگرامی من</h1>
           <p id="summary">وضعیت اتصال‌ها در حال بررسی است…</p>
         </div>
-        <span dir="ltr" class="version">v1.0.0</span>
+        <span dir="ltr" class="version">v1.1.0</span>
       </section>
       <div class="error" id="err" hidden role="alert"></div>
       <div id="note" hidden role="status"></div>
       <nav>
         <button data-tab="home" class="chosen">اتصال‌ها</button
         ><button data-tab="preferences">گفتگو و صدا</button><button data-tab="tools">ابزارها و دسترسی</button
-        ><button data-tab="reports">گزارش</button>
+        ><button data-tab="reports">گزارش</button><button data-tab="maintain">پشتیبان و برنامه</button>
       </nav>
       <div id="home" class="grid">
         <div>
@@ -60,7 +66,47 @@
               <option value="ollama">Ollama · 11434</option>
               <option value="lmstudio">LM Studio · 1234</option>
             </select>
+            <div id="profiles">
+              <label for="profilesList">حساب این سرویس</label>
+              <div class="profileRow">
+                <select id="profilesList"></select
+                ><button id="addProfile">＋ حساب تازه</button>
+              </div>
+              <p id="activeHint"></p>
+            </div>
+            <p id="serviceSuccess"></p>
+            <div id="hermes" hidden>
+              <p id="hermesInfo"></p>
+              <p>
+                نیازمند Hermes CLI است. نشست رها جداست. در پنجرهٔ رسمی ورود، همان حساب گراک را تأیید کن. کلید
+                API لازم نیست. مجوز استفاده به حساب تو بستگی دارد.
+              </p>
+              <div class="row">
+                <button class="primary" id="hermesLogin">ورود به اشتراک Grok</button
+                ><button id="hermesLogout" class="warn">خروج از گراک</button>
+              </div>
+              <p>
+                <a
+                  href="https://hermesagent.com/docs/getting-started/installation"
+                  target="_blank"
+                  rel="noreferrer"
+                  >نصب Hermes ↗</a
+                ><a href="https://hermesagent.com/docs/guides/xai-grok-oauth" target="_blank" rel="noreferrer"
+                  >راهنمای اشتراک ↗</a
+                >
+              </p>
+              <details>
+                <summary>شناسه‌های مدل دلخواه</summary>
+                <input
+                  dir="ltr"
+                  aria-label="مدل‌های Grok"
+                  id="hermesNames"
+                  placeholder="grok-4.6, grok-4.3"
+                /><button id="hermesSave">ذخیرهٔ فهرست</button>
+              </details>
+            </div>
             <div id="cloud">
+              <small dir="ltr" id="plan" hidden>Using ChatGPT plan</small>
               <p id="account">
                 برای استفاده از سهمیهٔ اشتراک، با حساب خودت وارد شو. پیام‌ها و پیوست‌های جدید به OpenAI فرستاده
                 می‌شوند. تاریخچهٔ ChatGPT به رها منتقل نمی‌شود.
@@ -110,8 +156,13 @@
             <button id="list">دریافت مدل‌ها</button>
             <div id="picker" hidden>
               <label for="models">مدل‌های در دسترس</label
-              ><select dir="ltr" id="models"></select
-              ><button class="primary" id="select">فعال‌کردن مدل</button>
+              ><select dir="ltr" id="models"></select>
+              <p id="caps"></p>
+              <div class="row">
+                <button id="test">آزمایش پاسخ</button
+                ><button class="primary" id="select">فعال‌کردن مدل</button>
+              </div>
+              <p id="testResult" role="status"></p>
             </div>
           </section>
           <section class="panel">
@@ -144,6 +195,8 @@
           <section class="panel">
             <h2>وضعیت امروز</h2>
             <p id="model" dir="auto"></p>
+            <p id="verified"></p>
+            <p id="limits"></p>
             <div class="metrics">
               <div><strong id="requests">۰</strong>پاسخ مدل</div>
               <div><strong id="queued">۰</strong>در صف و اجرا</div>
@@ -162,11 +215,23 @@
               تعداد پیام‌ها و مدت نگهداری در بخش گفتگو قابل تنظیم است. خاموش‌کردن حافظه، سوابق محلی را پاک
               می‌کند.
             </p>
-            <button id="clear" class="warn">پاک‌کردن حافظه و صف</button>
+            <button id="clear" class="warn">پاک‌کردن حافظه و صف حساب فعال</button>
           </section>
           <section class="panel">
             <h2>فرمان‌های تلگرام</h2>
             <dl>
+              <dt>/menu</dt>
+              <dd>منوی دکمه‌ای</dd>
+              <dt>/services</dt>
+              <dd>انتخاب سرویس و حساب</dd>
+              <dt>/files</dt>
+              <dd>گروه فایل‌ها</dd>
+              <dt>/ocr</dt>
+              <dd>متن عکس</dd>
+              <dt>/retry</dt>
+              <dd>پاسخ دوباره</dd>
+              <dt>/temp</dt>
+              <dd>حالت موقت</dd>
               <dt>/status</dt>
               <dd>وضعیت و مصرف</dd>
               <dt>/models</dt>
@@ -192,7 +257,14 @@
             maxlength="1200"
             placeholder="مثلاً کوتاه و به فارسی پاسخ بده."
           ></textarea>
-          <label for="notes">یادداشت‌های بلندمدت</label
+          <label for="roomStyle">سبک مخصوص همین گفتگو</label
+          ><textarea
+            id="roomStyle"
+            maxlength="1200"
+            rows="2"
+            placeholder="خالی باشد، سبک پیش‌فرض حساب اعمال می‌شود."
+          ></textarea
+          ><label for="notes">یادداشت‌های بلندمدت</label
           ><textarea id="notes" rows="4" maxlength="3000"></textarea>
           <p>
             سبک پاسخ و یادداشت‌ها همراه هر درخواست مالک به مدل فعال یا Muse می‌رسند. این موارد بین گفتگوها
@@ -202,12 +274,33 @@
           ><input type="number" min="0" max="30" id="depth" />
           <label for="days">نگهداری بر حسب روز، ۱ تا ۳۶۵</label
           ><input type="number" min="1" max="365" id="days" />
-          <p>کاهش تعداد باعث پاک شدن سوابق کوتاه‌مدت می‌شود.</p>
+          <p>کاهش عمق، فقط پیام‌های قدیمی‌تر از سقف جدید هر گفتگو را حذف می‌کند.</p>
           <button class="primary" id="save1">ذخیرهٔ تنظیمات</button>
         </div>
         <div>
           <div class="panel">
             <h2>فارسی و صدا</h2>
+            <label class="toggle"
+              ><input id="stream" type="checkbox" />نمایش تدریجی پاسخ در مسیرهای پشتیبانی‌شده</label
+            >
+            <label for="ocrLang">زبان استخراج متن از عکس</label
+            ><select id="ocrLang">
+              <option value="both">فارسی و انگلیسی</option>
+              <option value="fas">فارسی</option>
+              <option value="eng">انگلیسی</option>
+            </select>
+            <label for="voiceSpeed">سرعت خواندن، ۸۵ تا ۲۶۰</label
+            ><input type="number" id="voiceSpeed" min="85" max="260" />
+            <label for="speechModel">مدل تشخیص گفتار نصب‌شده</label
+            ><select id="speechModel" dir="ltr">
+              <option>base</option>
+              <option>small</option>
+              <option>medium</option>
+              <option>large-v3-turbo</option>
+            </select>
+            <label for="voiceWords">نام‌ها و واژه‌های تخصصی برای تشخیص گفتار</label
+            ><input id="voiceWords" maxlength="350" />
+
             <label class="toggle"><input id="rtl" type="checkbox" />راست‌چین کردن پیام‌های فارسی</label>
             <label class="toggle"><input id="listen" type="checkbox" />تبدیل ویس به متن</label>
             <label class="toggle"><input id="speech" type="checkbox" />خواندن پاسخ‌ها به فارسی</label>
@@ -230,8 +323,14 @@
       <section hidden id="tools" class="grid">
         <div class="panel">
           <h2>دسترسی و سقف درخواست</h2>
-          <label for="daily">سقف پاسخ‌ها در روز، صفر برای نامحدود</label
+          <label for="daily">سقف روزانهٔ مالک در مجموع، صفر برای نامحدود</label
           ><input type="number" id="daily" min="0" max="10000" />
+          <label for="serviceDaily">سقف روزانهٔ هر شخص برای سرویس فعال</label
+          ><input type="number" id="serviceDaily" min="0" max="10000" />
+          <label for="guestDaily">سقف روزانهٔ پیش‌فرض هر مهمان</label
+          ><input type="number" id="guestDaily" min="0" max="10000" />
+          <label for="guestLimits">سقف اختصاصی، یک شناسه و تعداد در هر سطر</label
+          ><textarea rows="2" dir="ltr" id="guestLimits" placeholder="123456789 15"></textarea>
           <label for="guests">شناسه‌های عددی مهمان</label
           ><input id="guests" dir="ltr" placeholder="12345, 67890" />
           <p>
@@ -244,6 +343,13 @@
             برای هر سطر یک مخزن وارد کن. با <bdi>/projects</bdi> و <bdi>/repo 1</bdi> یا <bdi>/ci 1</bdi> و
             <bdi>/issues 1</bdi> تغییرات، وضعیت اجرا و مسائل باز را بخوان.
           </p>
+          <div id="images" hidden>
+            <label class="toggle"
+              ><input id="allowImages" type="checkbox" />اجازهٔ تولید تصویر با تأیید هزینه برای هر تصویر</label
+            ><label for="imageModel">مدل تصویر حساب کلیددار</label
+            ><input dir="ltr" id="imageModel" placeholder="grok-imagine-image-2.0" />
+            <p>فقط با فرمان /image و تأیید در تلگرام. مصرف API جداست.</p>
+          </div>
           <button class="primary" id="save2">ذخیرهٔ تنظیمات</button>
         </div>
         <div class="panel">
@@ -268,6 +374,8 @@
           <h2>گزارش مصرف</h2>
           <p>۳۰ روز اخیر · پاسخ‌های تولیدشده و توکن‌های اعلام‌شده</p>
           <div id="stats"></div>
+          <h2>مصرف امروز به تفکیک کاربر</h2>
+          <div id="actors"></div>
           <p>
             <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noreferrer"
               >مدیریت مصرف اشتراک ↗</a
@@ -277,7 +385,64 @@
         <div class="panel">
           <h2>فعالیت‌های اخیر</h2>
           <div id="events"></div>
+          <div class="row">
+            <button id="diagnostics">دریافت گزارش فنی</button
+            ><button id="ack">تأیید موارد منقضی و ناتمام</button>
+          </div>
           <p>متن پیام‌ها و توکن‌های ورود در این گزارش ثبت نمی‌شوند.</p>
+        </div>
+      </section>
+      <section id="maintain" class="grid" hidden>
+        <div>
+          <section class="panel">
+            <h2>پشتیبان رمزدار</h2>
+            <p id="backupWho"></p>
+            <p>
+              فقط گفتگوهای مالک در حساب فعال و ترجیحات انتخابی. کلیدها، توکن‌ها و فایل‌های پیوست داخل پشتیبان
+              نیستند.
+            </p>
+            <label for="pass">رمز پشتیبان، دست‌کم ۱۲ نویسه</label
+            ><input id="pass" type="password" autocomplete="new-password" />
+            <button id="backup" class="primary">دریافت پشتیبان</button>
+            <label for="backupFile">بازیابی از فایل رها</label
+            ><input type="file" id="backupFile" accept=".raha" />
+            <button id="restore">بررسی و بازیابی</button>
+            <p>نسخه‌های قدیمی و نسخهٔ متعلق به حساب دیگر فقط در بایگانی جدا باز می‌شوند.</p>
+            <div id="archives"></div>
+          </section>
+          <section class="panel">
+            <h2>جست‌وجو در گفتگوهای حساب فعلی</h2>
+            <input id="query" aria-label="متن جست‌وجو" placeholder="عبارتی از سؤال یا پاسخ" /><button
+              id="find"
+            >
+              جست‌وجو
+            </button>
+            <div id="found"></div>
+          </section>
+        </div>
+        <div>
+          <section class="panel">
+            <h2>نسخه و راه‌اندازی</h2>
+            <p>رها ۱.۱.۰</p>
+            <div id="windows" hidden>
+              <label class="toggle"
+                ><input type="checkbox" id="startup" />اجرا کنار ساعت با ورود به ویندوز</label
+              >
+            </div>
+            <button id="update">بررسی نسخه در گیت‌هاب</button>
+            <p id="release"></p>
+            <p>
+              برای ارتقا از داده‌ها پشتیبان بگیر، رها را ببند و نسخهٔ تازه را در پوشهٔ جدید با همان کاربر اجرا
+              کن. پوشهٔ داده‌ها را حذف نکن.
+            </p>
+          </section>
+          <section class="panel">
+            <h2>کار با فایل‌ها</h2>
+            <p>
+              DOCX، XLSX و PPTX را برای خواندن متن بفرست. برای چند فایل با /files آغاز کن، تا پنج فایل بفرست و
+              با /send و پرسش ادامه بده. در توضیح عکس /ocr بنویس تا متن روی همین دستگاه استخراج شود.
+            </p>
+          </section>
         </div>
       </section>
       <footer>این پنل فقط روی همین رایانه باز می‌شود. هنگام استفاده، پنجرهٔ اجرای رها را باز نگه دار.</footer>
