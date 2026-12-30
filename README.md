@@ -4,7 +4,9 @@
 
 نسخهٔ ۱.۲.۰ یک دستیار شخصی تلگرام با پنل فارسی روی رایانهٔ خودت است. برنامه یک دریافت‌کنندهٔ تلگرام دارد. برای شروع، فقط یک سرویس را انتخاب کن. برای استفاده از اشتراک ChatGPT یا Grok مسیر شخصی را انتخاب کن. رها با رد مجوز یا پایان سهمیه به‌طور خودکار سراغ کلید پولی نمی‌رود.
 
-[ویندوز ۶۴ بیتی](https://github.com/Hosseinronaghi/Raha-Ai-Bridge/releases/download/v1.2.0/Raha-AI-Bridge-1.2.0-Windows-x64.zip) · [اندروید ۹ به بالا](https://github.com/Hosseinronaghi/Raha-Ai-Bridge/releases/download/v1.2.0/Raha-AI-Bridge-1.2.0-Android.apk) · [راهنمای گوشی](android/README.md)
+[ویندوز ۶۴ بیتی](https://codeload.github.com/Hosseinronaghi/Raha-Ai-Bridge/zip/01796ccfb29c463040fdf4f6266f324d377404f8) · [اندروید ۹ به بالا](https://raw.githubusercontent.com/Hosseinronaghi/Raha-Ai-Bridge/7275b82da7fcd09cccd556df80383c882087a649/distribution/Raha-AI-Bridge-1.2.0-Android.apk) · [سورس کامل](https://codeload.github.com/Hosseinronaghi/Raha-Ai-Bridge/zip/7275b82da7fcd09cccd556df80383c882087a649) · [راهنمای گوشی](android/README.md)
+
+برای دریافت مستقیم ویندوز، کل ZIP را در یک مسیر کوتاه مثل `C:\Raha` استخراج کن. `Extract.cmd` را اجرا کن تا بستهٔ کامل را به‌صورت آفلاین بسازد، هش آن را بررسی و محتویات را استخراج کند. سپس `Raha.exe` را در پوشهٔ بازشده اجرا کن. نسخهٔ ویندوز امضای Authenticode ندارد. نتیجهٔ اجرای آزمون‌های محیط مقصد در [Actions](https://github.com/Hosseinronaghi/Raha-Ai-Bridge/actions) ثبت می‌شود. در بستهٔ یک‌تکهٔ صفحهٔ انتشار، مرحلهٔ Extract.cmd لازم نیست.
 
 ## شروع سریع
 
