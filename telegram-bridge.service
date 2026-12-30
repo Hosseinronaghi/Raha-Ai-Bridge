@@ -1,0 +1,17 @@
+[Unit]
+Description=Telegram to Muse bridge daemon (private bot)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/hatch/workspace/telegram-bridge
+EnvironmentFile=/home/hatch/workspace/newsagent-bot/proxy.env
+ExecStart=/usr/bin/python3 /home/hatch/workspace/telegram-bridge/bridge.py
+Restart=always
+RestartSec=10
+KillMode=control-group
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target
