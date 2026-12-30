@@ -46,6 +46,7 @@ function engine() {
   el('profilesList').replaceChildren(...(service?.accounts || []).map((a) => new Option(a.name, a.id)))
   el('profilesList').value = service?.slot || ''
   el('activeHint').textContent = 'هر حساب حافظهٔ جدا دارد. برای هویت جدید حساب تازه بساز.'
+  el('grokbuild').hidden = id !== 'grokbuild'
   el('hermes').hidden = id !== 'hermes'
   el('local').hidden = !['ollama', 'lmstudio'].includes(id)
   el('remote').hidden = !service?.key
@@ -68,7 +69,9 @@ function render(s) {
   const c = s.choice,
     cloud = c.engine === 'chatgpt'
   const valid = c.model && s.verified?.model === c.model
-  const ready = s.owner && valid && s.live && (!cloud || (s.enabled && !s.paused))
+  const cli = ['hermes', 'grokbuild'].includes(c.engine) ? s[c.engine] : null
+  const cliOK = !cli || (cli.installed && cli.initialized && !cli.pending)
+  const ready = cliOK && s.owner && valid && s.live && (!cloud || (s.enabled && !s.paused))
   el('verified').textContent =
     (valid
       ? 'آخرین پاسخ موفق · ' + new Date(s.verified.at).toLocaleString('fa-IR')
@@ -76,6 +79,10 @@ function render(s) {
   el('limits').textContent = s.quota
     ? 'حد باقیماندهٔ گزارش‌شده · ' + s.quota.text + ' · ' + new Date(s.quota.at).toLocaleTimeString('fa-IR')
     : ''
+  el('buildInfo').textContent =
+    (s.grokbuild.installed ? 'ابزار پیدا شد. ' : 'ابزار پیدا نشد. ') +
+    (s.grokbuild.initialized ? 'فایل نشست موجود است. اعتبار با آزمون مشخص می‌شود. ' : 'نشست ثبت نشده است. ') +
+    s.grokbuild.state
   el('hermesInfo').textContent =
     (s.hermes.installed ? 'Hermes روی این دستگاه پیدا شد. ' : 'Hermes روی این دستگاه پیدا نشد. ') +
     (s.hermes.state || '')
@@ -83,9 +90,11 @@ function render(s) {
   el('windows').hidden = !s.isWindows
   el('startup').checked = s.startup
   el('actors').replaceChildren(
-    ...s.actorUsage.map((x) =>
+    ...s.breakdown.map((x) =>
       line(
-        (x.actor === s.owner ? 'مالک' : x.actor || 'آزمایش') +
+        { owner: 'مالک', guest: 'مهمان', test: 'آزمون' }[x.kind] +
+          ' · ' +
+          x.label +
           ' · ' +
           x.engine +
           ' · ' +
@@ -103,7 +112,15 @@ function render(s) {
   renderArchives(s)
 
   el('health').className = ready ? 'tag' : 'tag pending'
-  el('health').textContent = ready ? 'متصل' : 'در انتظار اتصال'
+  el('health').textContent = !s.live
+    ? 'تلگرام قطع است'
+    : !cliOK
+      ? 'ابزار یا نشست در دسترس نیست'
+      : ready
+        ? cli
+          ? 'تلگرام متصل · اعتبار نشست نیازمند آزمون'
+          : 'متصل'
+        : 'در انتظار اتصال'
   el('summary').textContent = !c.model
     ? 'یک مدل فعال کن و ربات شخصی‌ات را وصل کن.'
     : !s.owner
@@ -140,7 +157,7 @@ function render(s) {
   }
   if (!state.choice) {
     el('engine').replaceChildren(...s.services.map((x) => new Option(x.label, x.id)))
-    el('engine').value = c.engine || 'chatgpt'
+    el('engine').value = c.engine || 'grokbuild'
     state = s
     fill(s)
     engine()
@@ -278,7 +295,14 @@ bind('test', async () => {
   showCaps()
   el('testResult').textContent = 'در حال دریافت پاسخ…'
   try {
-    await api('test', { ...d, confirm: true })
+    if (
+      d.engine === 'grokbuild' &&
+      !confirm(
+        'مصرف اضافه و شارژ خودکار را در داشبورد گراک بررسی و غیرفعال کرده‌ای؟ رها به این تنظیمات دسترسی ندارد.',
+      )
+    )
+      return
+    await api('test', { ...d, confirm: true, planOnly: d.engine === 'grokbuild' })
   } catch (e) {
     el('testResult').textContent = e.message
     throw e
@@ -315,6 +339,20 @@ bind('addProfile', async () => {
   const name = prompt('نام حساب جدید')
   if (name?.trim()) await changeProfile('', name)
 })
+for (const cmd of ['grokLogin', 'grokLogout'])
+  bind(cmd, async () => {
+    if (
+      !confirm(
+        cmd === 'grokLogin'
+          ? 'ورود رسمی را در پنجرهٔ ابزار کامل کن. برای هویت متفاوت، ابتدا حساب جدا بساز. ادامه می‌دهی؟'
+          : 'از گراک خارج شوی؟',
+      )
+    )
+      return
+    await api(cmd, { engine: 'grokbuild', slot: service().slot, confirm: true })
+    el('picker').hidden = true
+    await refresh()
+  })
 for (const cmd of ['hermesLogin', 'hermesLogout'])
   bind(cmd, async () => {
     if (
@@ -360,7 +398,7 @@ for (const cmd of ['clear', 'logout', 'unlink'])
         {
           logout: 'از حساب ChatGPT خارج شوی؟ گفتگوهای این حساب حفظ می‌شوند.',
           unlink:
-            'ربات قطع و همهٔ سوابق و بایگانی محلی و دسترسی مهمان‌ها حذف می‌شوند. کلیدها و ورود سرویس‌ها باقی می‌مانند. ادامه می‌دهی؟',
+            'ربات قطع و همهٔ سوابق و بایگانی محلی و دسترسی مهمان‌ها حذف می‌شوند. مدل‌ها و دسترسی‌های ذخیره‌شده در رها پاک می‌شوند. پیش از واگذاری از ابزارهای خارجی نیز خارج شو. ادامه می‌دهی؟',
           clear: 'گفتگوها و یادداشت‌های حساب فعال و صف پاک شود؟',
         }[cmd],
       )
@@ -373,9 +411,12 @@ for (const cmd of ['clear', 'logout', 'unlink'])
     notice('انجام شد.')
   })
 el('memory').onchange = async () => {
-  if (!el('memory').checked && !confirm('حافظهٔ محلی پاک شود؟')) return refresh()
   try {
-    await api('memory', { enabled: el('memory').checked })
+    const enabled = el('memory').checked
+    const a = enabled ? {} : await api('impact', { profile: state.profile, depth: 0, days: 1 })
+    if (!enabled && !confirm(a.label + ' · حذف ' + form.format(a.count) + ' نوبت گفتگو و توقف حافظه؟'))
+      return refresh()
+    await api('memory', { enabled, profile: a.profile, approvedCount: a.count })
   } catch (e) {
     notice(e.message, true)
   }
@@ -456,11 +497,18 @@ for (const id of ['save1', 'save2'])
       const x = el(k)
       data[k] = x.type === 'checkbox' ? x.checked : x.type === 'number' ? Number(x.value) : x.value
     }
+    const impact = await api('impact', { profile: data.profile, depth: data.depth, days: data.days })
     if (
-      data.depth < state.depth &&
-      !confirm('کاهش عمق حافظه، سوابق قدیمی‌تر از سقف جدید را در تمام حساب‌ها حذف می‌کند. ادامه می‌دهی؟')
+      impact.count &&
+      !confirm(
+        impact.label +
+          ' · حذف ' +
+          form.format(impact.count) +
+          ' نوبت گفتگو؟ بایگانی و دیگر حساب‌ها محفوظ‌اند.',
+      )
     )
       return
+    data.approvedCount = impact.count
     await api('settings', data)
     notice('تنظیمات ذخیره شد.')
   })

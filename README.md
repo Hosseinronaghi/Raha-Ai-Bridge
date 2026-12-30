@@ -2,7 +2,9 @@
 
 [راهنمای فارسی](docs/FA.md) · [Setup](docs/EN.md) · [Changes](CHANGELOG.md) · [Muse](docs/worker-prompt.md)
 
-نسخهٔ ۱.۱.۰ یک دستیار شخصی تلگرام با پنل فارسی روی رایانهٔ خودت است. برنامه یک دریافت‌کنندهٔ تلگرام دارد. برای شروع، فقط یک سرویس را انتخاب کن. برای استفاده از اشتراک ChatGPT یا Grok مسیر شخصی را انتخاب کن. رها با رد مجوز یا پایان سهمیه به‌طور خودکار سراغ کلید پولی نمی‌رود.
+نسخهٔ ۱.۲.۰ یک دستیار شخصی تلگرام با پنل فارسی روی رایانهٔ خودت است. برنامه یک دریافت‌کنندهٔ تلگرام دارد. برای شروع، فقط یک سرویس را انتخاب کن. برای استفاده از اشتراک ChatGPT یا Grok مسیر شخصی را انتخاب کن. رها با رد مجوز یا پایان سهمیه به‌طور خودکار سراغ کلید پولی نمی‌رود.
+
+[ویندوز ۶۴ بیتی](https://github.com/Hosseinronaghi/Raha-Ai-Bridge/releases/download/v1.2.0/Raha-AI-Bridge-1.2.0-Windows-x64.zip) · [اندروید ۹ به بالا](https://github.com/Hosseinronaghi/Raha-Ai-Bridge/releases/download/v1.2.0/Raha-AI-Bridge-1.2.0-Android.apk) · [راهنمای گوشی](android/README.md)
 
 ## شروع سریع
 
@@ -11,7 +13,7 @@
     npm ci --ignore-scripts
     node app.mjs
 
-۲. در پنل محلی، ChatGPT و سپس Continue with ChatGPT را انتخاب کن. در صفحهٔ رسمی OpenAI وارد حساب شو و اجازهٔ مصرف اشتراک را بررسی کن. برای **Grok** ابتدا [Hermes CLI](https://hermesagent.com/docs/getting-started/installation) را روی همین رایانه نصب کن. در رها «Grok · اشتراک شخصی با Hermes» و «ورود به اشتراک Grok» را بزن. ورود را در صفحهٔ رسمی تکمیل کن. در هر دو روش «دریافت مدل‌ها»، «آزمایش پاسخ» و سپس «فعال‌کردن مدل» را بزن. آزمون یک درخواست کوتاه به همان سرویس می‌فرستد و از سهمیه استفاده می‌کند.
+۲. در پنل محلی، ChatGPT و سپس Continue with ChatGPT را انتخاب کن. در صفحهٔ رسمی OpenAI وارد حساب شو و اجازهٔ مصرف اشتراک را بررسی کن. برای **Grok**، [ابزار رسمی Grok Build](https://docs.grok.com/build/overview) را نصب کن. در رها گزینهٔ Grok Build و سپس «ورود به Grok Build» را بزن. در [داشبورد گراک](https://grok.com/dashboard) هزینهٔ اضافی و شارژ خودکار را بررسی کن. در هر دو روش «دریافت مدل‌ها»، «آزمایش پاسخ» و سپس «فعال‌کردن مدل» را بزن. آزمون یک درخواست کوتاه به همان سرویس می‌فرستد و از سهمیه استفاده می‌کند.
 
 ۳. در [BotFather](https://t.me/BotFather) با /newbot یک ربات مجزا بساز. توکن ربات را فقط در پنل خصوصی وارد کن. لینک یک‌بارمصرف را با حساب تلگرام خودت باز کن و Start را بزن. پنجرهٔ برنامه را باز نگه دار.
 
@@ -22,7 +24,8 @@
 | سرویس | آنچه لازم است |
 | --- | --- |
 | ChatGPT | مجوز مصرف اشتراک در هنگام ورود |
-| Grok با اشتراک | Hermes CLI محلی، ورود xai-oauth و مجوز حساب برای مدل متنی |
+| Grok Build | ابزار رسمی دسکتاپ و ورود به حساب واجد شرایط، بدون هرمس یا کلید xAI |
+| روش اختیاری Grok | Hermes CLI محلی، ورود xai-oauth و مجوز حساب برای مدل متنی |
 | Grok با کلید، Gemini، Claude و OpenRouter | کلید همان ارائه‌دهنده و در صورت لزوم اعتبار |
 | OpenAI-compatible | آدرس پایهٔ HTTPS و در صورت نیاز کلید |
 | Ollama و LM Studio | سرور محلی با مدل فعال |
@@ -35,7 +38,7 @@
 
 ## English
 
-Raha is an independent, locally run Telegram assistant. Extract the complete Windows kit and start Raha.exe, or use Node.js 24+ with **npm ci --ignore-scripts** and **node app.mjs**. Grok subscription access requires the local Hermes CLI with xai-oauth. The dashboard is in Persian. Follow [English setup](docs/EN.md) for sign-in, local models, optional voice, the Windows tray, Linux services, Docker, encrypted backup and testing. Only the paired owner can use the personal ChatGPT plan. ChatGPT plan authorization is subject to account eligibility and usage controls.
+Raha is an independent, locally run Telegram assistant. Extract the complete Windows kit and start Raha.exe, or use Node.js 24+ with **npm ci --ignore-scripts** and **node app.mjs**. Choose Grok Build for sign-in with the official desktop CLI. Hermes remains optional. The dashboard is in Persian. Follow [English setup](docs/EN.md) for sign-in, local models, optional voice, the Windows tray, Linux services, Docker, encrypted backup and testing. Only the paired owner can use the personal ChatGPT plan. ChatGPT plan authorization is subject to account eligibility and usage controls.
 
 ## Sources
 

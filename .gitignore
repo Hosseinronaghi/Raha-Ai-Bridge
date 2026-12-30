@@ -28,3 +28,9 @@ daemon.instance.lock
 panel.url.txt
 *.exe
 proxy.env
+
+android/out/
+*.p12
+*.jks
+*.keystore
+*.idsig

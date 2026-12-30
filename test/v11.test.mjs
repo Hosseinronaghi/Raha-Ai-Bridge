@@ -357,9 +357,9 @@ test('provider quota and diagnostics avoid sensitive content', () => {
 test('release links are derived from the trusted repo', async (t) => {
   t.mock.method(globalThis, 'fetch', async () =>
     Response.json({
-      tag_name: 'v1.1.1',
+      tag_name: 'v1.2.1',
       assets: [
-        { name: 'Raha-AI-Bridge-1.1.1-Windows-x64.zip', browser_download_url: 'https://invalid.test' },
+        { name: 'Raha-AI-Bridge-1.2.1-Windows-x64.zip', browser_download_url: 'https://invalid.test' },
       ],
     }),
   )

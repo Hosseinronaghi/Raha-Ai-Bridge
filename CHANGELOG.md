@@ -1,3 +1,11 @@
+# Raha AI Bridge 1.2.0
+
+- Desktop Grok Build sign-in with an isolated home per profile, CLI tool restrictions and plan confirmation. Hermes and API keys remain optional.
+- Scoped retention and deletion estimates, ownership reset, safe backup fields, scoped ChatGPT reauthorization hints and independent attachment errors.
+- Dequeue expiry, command receipts, expired batch handling, room IDs, no temporary quotes and complete-text retry guards.
+- Bounded Muse queues, OCR cold start cancellation, shared test limits and separate activity counts.
+- Signed Android package with five ChatGPT slots, opt-in single attachments, offline retry and desktop bot shortcut. Separate installation from alpha. Windows kit remains unsigned.
+
 # Raha AI Bridge 1.1.0
 
 - Personal plans. Added local Hermes xai-oauth for text-only Grok alongside ChatGPT plan access. Introduced multiple account profiles, explicit model probes, a capability display and provider-reported limits. Kept billing modes separate.

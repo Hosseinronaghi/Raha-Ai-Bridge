@@ -47,7 +47,7 @@
           <h1>دستیار تلگرامی من</h1>
           <p id="summary">وضعیت اتصال‌ها در حال بررسی است…</p>
         </div>
-        <span dir="ltr" class="version">v1.1.0</span>
+        <span dir="ltr" class="version">v1.2.0</span>
       </section>
       <div class="error" id="err" hidden role="alert"></div>
       <div id="note" hidden role="status"></div>
@@ -75,6 +75,25 @@
               <p id="activeHint"></p>
             </div>
             <p id="serviceSuccess"></p>
+            <div id="grokbuild" hidden>
+              <p id="buildInfo"></p>
+              <p>
+                ۱. ابزار رسمی را نصب کن. ۲. با دکمهٔ زیر وارد حساب شو. ۳. در داشبورد گراک مصرف اضافه و شارژ
+                خودکار را بررسی و غیرفعال کن. سپس مدل را آزمایش کن.
+              </p>
+              <p>
+                رها از کلید API استفاده نمی‌کند. مصرف طرح مشترک و هزینهٔ اضافه به تنظیمات حساب بستگی دارد.
+                ابزار ممکن است نشست‌ها را ذخیره کند. برای هر هویت، پروفایل تازه بساز.
+              </p>
+              <div class="row">
+                <a target="_blank" rel="noreferrer" href="https://docs.grok.com/build/overview"
+                  >نصب رسمی Grok Build</a
+                >
+                <a target="_blank" rel="noreferrer" href="https://grok.com/dashboard">بررسی مصرف</a>
+              </div>
+              <button id="grokLogin" class="primary">ورود به Grok Build</button>
+              <button id="grokLogout" class="warn">خروج از گراک</button>
+            </div>
             <div id="hermes" hidden>
               <p id="hermesInfo"></p>
               <p>
@@ -151,7 +170,7 @@
             </p>
             <p id="local" hidden>
               سرور محلی را در همین رایانه روشن کن. اطلاعات گفتگو از مسیر تلگرام عبور می‌کند. هنگام تغییر
-              سرویس، حافظهٔ قبلی رها پاک می‌شود.
+              سرویس، حافظهٔ هر حساب جدا می‌ماند.
             </p>
             <button id="list">دریافت مدل‌ها</button>
             <div id="picker" hidden>
@@ -212,8 +231,8 @@
             <h2>حریم خصوصی</h2>
             <label class="toggle"><input id="memory" type="checkbox" />حافظهٔ محلی گفتگو</label>
             <p>
-              تعداد پیام‌ها و مدت نگهداری در بخش گفتگو قابل تنظیم است. خاموش‌کردن حافظه، سوابق محلی را پاک
-              می‌کند.
+              تعداد پیام‌ها و مدت نگهداری در بخش گفتگو قابل تنظیم است. خاموش‌کردن حافظه، سوابق حساب فعال را
+              پاک می‌کند.
             </p>
             <button id="clear" class="warn">پاک‌کردن حافظه و صف حساب فعال</button>
           </section>

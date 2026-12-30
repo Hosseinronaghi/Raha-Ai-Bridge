@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory(prefix='raha-package-') as tmp:
     dest.mkdir()
     tracked = subprocess.check_output(['git', 'ls-files', '-z']).decode('utf-8').split('\0')
     for item in tracked:
-        if not item or item.startswith('.github/'):
+        if not item or item.startswith(('.github/', 'distribution/', 'android/')):
             continue
         src = root / item
         if src.is_symlink() or not src.is_file():

@@ -1,5 +1,6 @@
 import { ocr } from './lib/documents.mjs'
 import { providers, capabilities } from './lib/providers.mjs'
+import { buildAuth } from './lib/grokbuild.mjs'
 import { authHermes } from './lib/hermes.mjs'
 import { version, hasStartup, startup, isWindows, updateInfo, diagnostics } from './lib/system.mjs'
 import { ask } from './lib/models.mjs'
@@ -93,9 +94,19 @@ function run() {
     if (data.engine && data.slot && data.slot !== db.slot(data.engine))
       throw new Notice('حساب تغییر کرده است. پنل را تازه کن.')
     if (
-      ['account', 'login', 'logout', 'hermesLogin', 'hermesLogout', 'test', 'restore', 'select'].includes(
-        data.cmd,
-      ) &&
+      [
+        'unlink',
+        'grokLogin',
+        'grokLogout',
+        'account',
+        'login',
+        'logout',
+        'hermesLogin',
+        'hermesLogout',
+        'test',
+        'restore',
+        'select',
+      ].includes(data.cmd) &&
       (db.queued() || bridge.busy || account.renewing)
     )
       throw new Notice('اجازه بده پردازش تمام شود.')
@@ -117,6 +128,15 @@ function run() {
           bridge.batch = null
           bridge.keys?.clear()
           loginNote = ''
+          break
+        case 'grokLogin':
+        case 'grokLogout':
+          if (!data.confirm || data.engine !== 'grokbuild' || data.slot !== db.slot('grokbuild'))
+            throw new Notice('تأیید حساب لازم است.')
+          preview = null
+          db.deactivate('grokbuild')
+          bridge.keys?.clear()
+          buildAuth(db, data.cmd === 'grokLogout')
           break
         case 'hermesLogin':
         case 'hermesLogout':
@@ -151,11 +171,17 @@ function run() {
               return { match, n: obj.history.length, engine: obj.id?.engine || 'قدیمی' }
             if (data.confirm !== true) throw Error('confirm')
             bridge.batch = null
+            bridge.keys?.clear()
+            db.set('roomKeys', [])
             return { result: db.restore(data.pass, data.file, match ? 'replace' : 'archive') }
           } catch {
             throw new Notice('رمز یا فایل پشتیبان معتبر نیست.')
           }
         }
+        case 'impact':
+          if (!Number.isInteger(data.depth) || !Number.isInteger(data.days) || db.slot() !== data.profile)
+            throw new Notice('دوباره بررسی کن.')
+          return db.impact(data.depth, data.days)
         case 'settings':
         case 'provider':
         case 'peer':
@@ -182,6 +208,8 @@ function run() {
         case 'pair':
           return { url: bridge.pair() }
         case 'unlink':
+          preview = null
+          loginNote = ''
           bridge.reset()
           break
         case 'cancel':
@@ -193,9 +221,11 @@ function run() {
           db.set('notes', '')
           break
         case 'memory':
+          if (!data.enabled && (data.profile !== db.slot() || data.approvedCount !== db.impact(0, 1).count))
+            throw new Notice('حساب یا شمار پیام‌ها تغییر کرد.')
           if (!data.enabled) bridge.cancel()
           db.set('memory', data.enabled === true)
-          if (!data.enabled) db.forgetAll()
+          if (!data.enabled) db.forget()
           break
         case 'list': {
           preview = null
@@ -219,7 +249,11 @@ function run() {
           if (data.cmd === 'test') {
             if (engine === 'muse' || engine === 'peer')
               throw new Notice('برای عامل یا ربات دیگر پس از انتخاب، یک پیام آزمایشی در تلگرام بفرست.')
+            if (engine === 'grokbuild' && data.planOnly !== true)
+              throw new Notice('وضعیت اعتبار اضافه را در پنل گراک بررسی کن.')
             if (!data.confirm) throw new Notice('تأیید مصرف لازم است.')
+            if (db.overBudget(bridge.owner || 0, engine))
+              throw new Notice('سقف امروز رسیده است. آزمون انجام نشد.')
             const ctrl = (bridge.probe = new AbortController())
             try {
               const answer = await ask(
@@ -231,7 +265,7 @@ function run() {
                 ctrl.signal,
               )
               if (!answer.text?.trim()) throw new Notice('پاسخ خالی بود.')
-              db.record(answer.tokens, engine, bridge.owner || 0)
+              db.record(answer.tokens, engine, bridge.owner || 0, 'test')
               db.set('p:' + db.slot(engine) + ':checked', { model, at: Date.now() })
               if (engine === 'chatgpt') db.set('paused', false)
               preview.ok = model
@@ -396,7 +430,7 @@ function run() {
     })
     if (!process.argv.includes('--quiet'))
       console.log(
-        'Raha AI Bridge 1.1.0 | Keep this window open. Ctrl+C to stop.\nPrivate panel (do not share): ' +
+        'Raha AI Bridge 1.2.0 | Keep this window open. Ctrl+C to stop.\nPrivate panel (do not share): ' +
           link,
       )
     if (!process.argv.includes('--no-browser')) {
