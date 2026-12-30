@@ -1,8 +1,0 @@
-*
-!app.mjs
-!package.json
-!package-lock.json
-!lib/
-!lib/**
-!ui/
-!ui/**
