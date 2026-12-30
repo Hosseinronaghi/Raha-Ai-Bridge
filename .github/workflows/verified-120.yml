@@ -1,0 +1,61 @@
+name: Publish verified 1.2.0 packages
+on:
+  push:
+    branches: [release/verified-1.2.0]
+    paths:
+      - .github/workflows/verified-120.yml
+permissions:
+  contents: write
+concurrency:
+  group: verified-120
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Hosseinronaghi/Raha-Ai-Bridge'
+    runs-on: ubuntu-slim
+    timeout-minutes: 14
+    env:
+      TARGET: 82048841576630cc7f193fb4fe488b1fb9665823
+      KIT: 01796ccfb29c463040fdf4f6266f324d377404f8
+      TAG: v1.2.0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TARGET }}
+          persist-credentials: false
+          sparse-checkout: distribution
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.KIT }}
+          path: packed
+          persist-credentials: false
+      - name: Assemble the tested portable kit and verify pinned SHA-256 digests
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd distribution
+          win=Raha-AI-Bridge-1.2.0-Windows-x64.zip
+          apk=Raha-AI-Bridge-1.2.0-Android.apk
+          cat ../packed/Raha.zip.part{00..11} > "$win"
+          echo "a6d48e0b3b580c248911c1123d69733e92bee6b6c285b5a219346004dd0711a3  $win" > "$win.sha256"
+          echo "a1dc8399fdf1fe964349f092291e8c891caf885f2cb59d6779b3cf49baee4243  $apk" > "$apk.sha256"
+          sha256sum --check "$apk.sha256"
+          sha256sum --check "$win.sha256"
+          unzip -tq "$win"
+          unzip -tq "$apk"
+      - name: Publish both packages as one release
+        working-directory: distribution
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          if gh release view "$TAG" --repo "$repo" >/dev/null 2>&1; then
+            echo 'Existing release preserved.'
+            exit 0
+          fi
+          test "$(gh api "repos/$repo/commits/main" --jq .sha)" = "$TARGET"
+          gh release create "$TAG" *.zip *.apk *.sha256 --repo "$repo" --target "$TARGET" \
+            --title 'Raha AI Bridge 1.2.0' \
+            --notes 'Windows x64 portable ZIP (unsigned) and Android 9+ APK (signed). Extract the entire Windows ZIP and open Raha.exe. For Grok, install the official Grok Build CLI on your computer and check plan eligibility and additional usage settings before testing. The Android app supports ChatGPT plans and a desktop bot shortcut or manual Grok relay. Local tests and package checks passed. Check the main CI run for native Windows and emulator test status. Back up before upgrading. See docs/FA.md and android/README.md.'
